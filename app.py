@@ -27,7 +27,7 @@ with col1:
     st.markdown("**🔵 【将来】基盤・自己投資**")
     fixed = st.slider("生活必需費・通信費", 0, int(income), min(25000, int(income)), step=1000)
     skill = st.slider("書籍・資格・スキルアップ", 0, int(income), min(10000, int(income)), step=1000)
-    future_other = st.slider("その他（予備費・将来の準備等）", 0, int(income), min(5000, int(income)), step=1000)
+    future_other = st.slider("その他", 0, int(income), min(5000, int(income)), step=1000)
 
 with col2:
     st.markdown("**🟠 【現在】経験・心の豊かさ**")
