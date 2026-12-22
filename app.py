@@ -8,7 +8,7 @@ st.set_page_config(page_title="大学生の幸福度ポートフォリオ診断"
 plt.rcParams['font.sans-serif'] = ['IPAPGothic', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 
-st.title(" 大学生の幸福度ポートフォリオ診断")
+st.title("大学生のポートフォリオ診断")
 st.caption("あなたの「将来（自由・基盤）」と「現在（体験・豊かさ）」のバランスを可視化します。")
 
 # --- 1. 月収と目標比率の設定 ---
@@ -27,15 +27,16 @@ with col1:
     st.markdown("**🔵 【将来】基盤・自己投資**")
     fixed = st.slider("生活必需費・通信費", 0, int(income), min(25000, int(income)), step=1000)
     skill = st.slider("書籍・資格・スキルアップ", 0, int(income), min(10000, int(income)), step=1000)
+    future_other = st.slider("その他（予備費・将来の準備等）", 0, int(income), min(5000, int(income)), step=1000)
 
 with col2:
     st.markdown("**🟠 【現在】経験・心の豊かさ**")
     hobby = st.slider("趣味（推し活・ライブ・旅行等）", 0, int(income), min(15000, int(income)), step=1000)
     dining = st.slider("交際費（友人との食事・カフェ等）", 0, int(income), min(15000, int(income)), step=1000)
-    other = st.slider("その他（日用品・サブスク・雑費等）", 0, int(income), min(5000, int(income)), step=1000)
+    present_other = st.slider("その他（日用品・サブスク・雑費等）", 0, int(income), min(5000, int(income)), step=1000)
 
 # 計算処理
-total_spent = fixed + skill + hobby + dining + other
+total_spent = fixed + skill + future_other + hobby + dining + present_other
 surplus = income - total_spent
 
 # スライダー連動の合計金額表示バー
@@ -53,10 +54,10 @@ st.divider()
 if surplus < 0:
     st.error(f"⚠️ **予算オーバーです！（赤字額：¥{abs(surplus):,}）**\n\n上のスライダーを下げて支出を調整するか、月収を見直してください。")
 else:
-    # 将来枠 = 生活基盤 + 自己投資 + 将来への貯蓄・投資（余剰）
-    future_total = fixed + skill + surplus
-    # 現在枠 = 趣味 + 交際費 + その他
-    present_total = hobby + dining + other
+    # 将来枠 = 生活基盤 + 自己投資 + その他（将来） + 将来への貯蓄・投資（余剰）
+    future_total = fixed + skill + future_other + surplus
+    # 現在枠 = 趣味 + 交際費 + その他（現在）
+    present_total = hobby + dining + present_other
 
     actual_future_pct = round((future_total / income) * 100, 1)
     actual_present_pct = round((present_total / income) * 100, 1)
@@ -75,13 +76,14 @@ else:
     labels = [
         f'【将来】生活必需・通信費\n¥{fixed:,}',
         f'【将来】書籍・資格・スキル\n¥{skill:,}',
+        f'【将来】その他・予備費\n¥{future_other:,}',
         f'【将来】貯蓄・投資\n¥{surplus:,}',
         f'【現在】趣味（推し活・旅行等）\n¥{hobby:,}',
         f'【現在】交際費\n¥{dining:,}',
-        f'【現在】その他・雑費\n¥{other:,}'
+        f'【現在】その他・雑費\n¥{present_other:,}'
     ]
-    sizes = [fixed, skill, surplus, hobby, dining, other]
-    colors = ['#42a5f5', '#1976d2', '#0d47a1', '#ffa726', '#f57c00', '#d84315']
+    sizes = [fixed, skill, future_other, surplus, hobby, dining, present_other]
+    colors = ['#64b5f6', '#2196f3', '#1565c0', '#0d47a1', '#ffa726', '#f57c00', '#d84315']
 
     # 0円の項目を除外
     filtered = [(l, s, c) for l, s, c in zip(labels, sizes, colors) if s > 0]
